@@ -1,0 +1,66 @@
+name: Forbidden terms gate
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Prepare pattern
+        id: pat
+        run: |
+          PATTERN="$(grep -v '^\s*#' .github/forbidden-terms.txt | sed '/^\s*$/d' | paste -sd'|' -)"
+          echo "pattern=$PATTERN" >> "$GITHUB_OUTPUT"
+
+      - name: Diff scan (code changes)
+        if: github.event_name == 'pull_request'
+        env:
+          PATTERN: ${{ steps.pat.outputs.pattern }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags origin $BASE $HEAD
+          git diff -U0 "$BASE" "$HEAD" | grep -E '^\+' | grep -E -i "$PATTERN" && {
+            echo " Términos prohibidos detectados en el diff"
+            exit 1
+          } || echo " Sin coincidencias en diff"
+
+      - name: Commit messages scan
+        env:
+          PATTERN: ${{ steps.pat.outputs.pattern }}
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            RANGE="${{ github.sha }}~1..${{ github.sha }}"
+          fi
+          git log --format=%B $RANGE | grep -E -i "$PATTERN" && {
+            echo " Términos prohibidos en mensajes de commit"
+            exit 1
+          } || echo " Mensajes limpios"
+
+      - name: PR title/body scan
+        if: github.event_name == 'pull_request'
+        env:
+          PATTERN: ${{ steps.pat.outputs.pattern }}
+        run: |
+          TITLE=$(jq -r '.pull_request.title' "$GITHUB_EVENT_PATH")
+          BODY=$(jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH")
+          printf "%s\n%s" "$TITLE" "$BODY" | grep -E -i "$PATTERN" && {
+            echo " Términos prohibidos en título o descripción del PR"
+            exit 1
+          } || echo " PR metadata limpio"

@@ -1,0 +1,14 @@
+# Palabras y patrones que NUNCA deben aparecer en commits, diffs o PR
+password
+passwd
+secret
+api[_-]?key
+token
+private[_-]?key
+client[_-]?secret
+
+# Menciones a modelos de IA o LLMs
+\b(openai|gpt|llm|claude|gemini|mistral)\b
+
+# Términos internos (ejemplo)
+\bProyectoUltraSecreto\b
