@@ -14,16 +14,19 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyze (CodeQL)
+    # Solo ejecuta si hay archivos JS/TS/Python en el repo
+    if: ${{ hashFiles('**/*.js','**/*.ts','**/*.py') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4 # TODO: pin SHA
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3 # TODO: pin SHA
+        uses: github/codeql-action/init@v3
         with:
           languages: javascript, python
       - name: Autobuild
-        uses: github/codeql-action/autobuild@v3 # TODO: pin SHA
+        uses: github/codeql-action/autobuild@v3
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3 # TODO: pin SHA
+        uses: github/codeql-action/analyze@v3

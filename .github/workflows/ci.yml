@@ -74,11 +74,16 @@ jobs:
           ignore-unfixed: true
           format: 'sarif'
           output: 'trivy-results.sarif'
-      - name: Upload SARIF (Semgrep/Trivy)
+           - name: Upload Semgrep SARIF
         if: always()
-        uses: github/codeql-action/upload-sarif@v3 # TODO: pin SHA
+        uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: |
-            semgrep.sarif
-            trivy-results.sarif
+          sarif_file: semgrep.sarif
+
+      - name: Upload Trivy SARIF (if present)
+        if: always() && hashFiles('trivy-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+
 
