@@ -8,7 +8,6 @@ on:
 permissions:
   contents: read
   actions: read
-  security-events: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -22,11 +21,11 @@ jobs:
         run: echo "CI running on $GITHUB_REF"
 
       - name: Checkout
-        uses: actions/checkout@v4 # TODO: pin to full commit SHA
+        uses: actions/checkout@v4
 
       - name: Setup Node (if package.json present)
         if: hashFiles('**/package.json') != ''
-        uses: actions/setup-node@v4 # TODO: pin SHA
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
 
@@ -42,7 +41,7 @@ jobs:
 
       - name: Setup Python (if requirements present)
         if: hashFiles('**/requirements.txt') != ''
-        uses: actions/setup-python@v5 # TODO: pin SHA
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
@@ -68,40 +67,24 @@ jobs:
         run: echo "Security job running on $GITHUB_REF"
 
       - name: Checkout
-        uses: actions/checkout@v4 # TODO: pin SHA
+        uses: actions/checkout@v4
 
       - name: Semgrep SAST
-        uses: returntocorp/semgrep-action@v1 # TODO: pin SHA
+        uses: returntocorp/semgrep-action@v1
         with:
           config: p/ci
-          args: --sarif --output=semgrep.sarif
 
       - name: Gitleaks (secret scan)
-        uses: gitleaks/gitleaks-action@v2 # TODO: pin SHA
+        uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           args: --verbose --redact
-          # Nota: Gitleaks retorna exit code 1 si encuentra secretos → falla el job (no se necesita "fail: true")
 
       - name: Trivy FS scan (optional)
-        # Runs if a Dockerfile or Terraform is present
         if: hashFiles('**/Dockerfile') != '' || hashFiles('**/*.tf') != ''
-        uses: aquasecurity/trivy-action@0.20.0 # TODO: pin SHA
+        uses: aquasecurity/trivy-action@0.20.0
         with:
           scan-type: fs
           ignore-unfixed: true
-          format: sarif
-          output: trivy-results.sarif
-
-      - name: Upload Semgrep SARIF
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3 # TODO: pin SHA
-        with:
-          sarif_file: semgrep.sarif
-
-      - name: Upload Trivy SARIF (if present)
-        if: always() && hashFiles('trivy-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3 # TODO: pin SHA
-        with:
-          sarif_file: trivy-results.sarif
+          format: table
