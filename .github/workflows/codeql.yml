@@ -3,8 +3,16 @@ name: CodeQL
 on:
   push:
     branches: [ main ]
+    paths:
+      - '**/*.js'
+      - '**/*.ts'
+      - '**/*.py'
   pull_request:
     branches: [ main ]
+    paths:
+      - '**/*.js'
+      - '**/*.ts'
+      - '**/*.py'
   schedule:
     - cron: '22 2 * * 1'
 
@@ -14,7 +22,7 @@ permissions:
 
 jobs:
   analyze:
-    # Solo ejecuta si hay archivos JS/TS/Python en el repo
+    # segunda barrera, por si el trigger se dispara sin archivos
     if: ${{ hashFiles('**/*.js','**/*.ts','**/*.py') != '' }}
     runs-on: ubuntu-latest
     steps:
