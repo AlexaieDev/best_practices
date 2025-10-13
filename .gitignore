@@ -1,0 +1,39 @@
+# General
+dist/
+build/
+node_modules/
+.env
+.env.*
+*.log
+coverage/
+.cache/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+
+# Python
+*.egg-info/
+.eggs/
+.mypy_cache/
+.pytest_cache/
+
+# Node
+npm-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Docker
+*.tar
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Others
+*.sarif

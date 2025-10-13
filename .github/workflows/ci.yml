@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit_and_lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4 # TODO: pin to full commit SHA
+      - name: Setup Node (if package.json present)
+        if: hashFiles('**/package.json') != ''
+        uses: actions/setup-node@v4 # TODO: pin SHA
+        with:
+          node-version: '20'
+      - name: Install Node deps
+        if: hashFiles('**/package.json') != ''
+        run: npm ci
+      - name: Node lint & test
+        if: hashFiles('**/package.json') != ''
+        run: |
+          npm run -s lint || echo "No lint script"
+          npm test --if-present
+      - name: Setup Python (if requirements present)
+        if: hashFiles('**/requirements.txt') != ''
+        uses: actions/setup-python@v5 # TODO: pin SHA
+        with:
+          python-version: '3.11'
+      - name: Install Python deps
+        if: hashFiles('**/requirements.txt') != ''
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pip-audit
+      - name: Python tests
+        if: hashFiles('**/requirements.txt') != ''
+        run: pytest -q
+      - name: pip-audit (Python deps)
+        if: hashFiles('**/requirements.txt') != ''
+        run: pip-audit -r requirements.txt --strict || true
+
+  sast_and_secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4 # TODO: pin SHA
+      - name: Semgrep SAST
+        uses: returntocorp/semgrep-action@v1 # TODO: pin SHA
+        with:
+          config: >-
+            p/ci
+          generateSarif: "1"
+      - name: Gitleaks (secret scan)
+        uses: gitleaks/gitleaks-action@v2 # TODO: pin SHA
+        with:
+          fail: true
+      - name: Trivy FS scan (optional)
+        # Runs if a Dockerfile or Terraform is present
+        if: hashFiles('**/Dockerfile') != '' || hashFiles('**/*.tf') != ''
+        uses: aquasecurity/trivy-action@0.20.0 # TODO: pin SHA
+        with:
+          scan-type: 'fs'
+          ignore-unfixed: true
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+      - name: Upload SARIF (Semgrep/Trivy)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3 # TODO: pin SHA
+        with:
+          sarif_file: |
+            semgrep.sarif
+            trivy-results.sarif
+

@@ -1,0 +1,18 @@
+# CODEOWNERS
+# Each line is a file pattern followed by one or more owners.
+# When a PR changes a path, the listed owners are requested for review.
+
+# Global fallback
+*       @your-org/maintainers
+
+# Infrastructure / IaC
+infra/**        @your-org/platform-team @your-org/devsecops
+
+# Terraform / Cloud
+**/*.tf         @your-org/devsecops
+
+# Application (web)
+app/**          @your-org/web-team
+
+# Sensitive workflows
+.github/workflows/**  @your-org/devsecops
