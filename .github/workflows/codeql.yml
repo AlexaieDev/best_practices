@@ -13,8 +13,9 @@ on:
       - '**/*.js'
       - '**/*.ts'
       - '**/*.py'
-  schedule:
-    - cron: '22 2 * * 1'
+  # Si más adelante quieres un escaneo programado, vuelve a activar el cron
+  # schedule:
+  #   - cron: '22 2 * * 1'
 
 permissions:
   contents: read
@@ -22,8 +23,6 @@ permissions:
 
 jobs:
   analyze:
-    # segunda barrera, por si el trigger se dispara sin archivos
-    if: ${{ hashFiles('**/*.js','**/*.ts','**/*.py') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
