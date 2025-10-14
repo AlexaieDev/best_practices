@@ -74,4 +74,3 @@ jobs:
             echo " Términos prohibidos en título o descripción del PR"
             exit 1
           } || echo " PR metadata limpio"
-
