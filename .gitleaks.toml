@@ -1,0 +1,16 @@
+title = "best_practices gitleaks config"
+
+[allowlist]
+description = "Ignore known non-secret scaffolding files and docs"
+paths = [
+  '''^\.secrets\.baseline$''',
+  '''^docs/SECURITY-ARCHITECTURE\.md$''',
+  '''^\.github/PULL_REQUEST_TEMPLATE\.md$''',
+  '''^\.github/ISSUE_TEMPLATE/.*$''',
+  '''^README\.md$''',
+  '''^SECURITY\.md$''',
+  '''^CONTRIBUTING\.md$'''
+]
+regexes = [
+  '''(?i)\bredacted\b'''
+]

@@ -33,4 +33,3 @@
 - Store secrets in env or KMS; rotate regularly.
 - Log security-relevant events (authz failures, admin actions). Avoid logging secrets.
 - Review dangerous patterns (command exec, deserialization, SQL queries).
-
