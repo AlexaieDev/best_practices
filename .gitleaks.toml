@@ -1,4 +1,4 @@
-﻿title = "best_practices gitleaks config"
+title = "best_practices gitleaks config"
 
 [allowlist]
 description = "Ignore known non-secret scaffolding files and docs"
