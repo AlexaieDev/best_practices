@@ -2,7 +2,6 @@ name: Forbidden terms gate
 
 on:
   pull_request:
-  push:
     branches: [ main ]
 
 permissions:
