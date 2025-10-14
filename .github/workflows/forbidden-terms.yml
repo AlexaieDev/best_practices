@@ -17,11 +17,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install jq
-        run: sudo apt-get update && sudo apt-get install -y jq
-
       - name: Prepare pattern
         id: pat
+        shell: bash
         run: |
           PATTERN="$(grep -v '^\s*#' .github/forbidden-terms.txt | sed '/^\s*$/d' | paste -sd'|' -)"
           echo "pattern=$PATTERN" >> "$GITHUB_OUTPUT"
@@ -32,8 +30,9 @@ jobs:
           PATTERN: ${{ steps.pat.outputs.pattern }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
         run: |
-          git fetch --no-tags origin $BASE $HEAD
+          git fetch --no-tags origin "$BASE" "$HEAD"
           git diff -U0 "$BASE" "$HEAD" | grep -E '^\+' | grep -E -i "$PATTERN" && {
             echo " Términos prohibidos detectados en el diff"
             exit 1
@@ -42,6 +41,7 @@ jobs:
       - name: Commit messages scan
         env:
           PATTERN: ${{ steps.pat.outputs.pattern }}
+        shell: bash
         run: |
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
@@ -57,10 +57,12 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PATTERN: ${{ steps.pat.outputs.pattern }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        shell: bash
         run: |
-          TITLE=$(jq -r '.pull_request.title' "$GITHUB_EVENT_PATH")
-          BODY=$(jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH")
-          printf "%s\n%s" "$TITLE" "$BODY" | grep -E -i "$PATTERN" && {
+          printf "%s\n%s" "$PR_TITLE" "$PR_BODY" | grep -E -i "$PATTERN" && {
             echo " Términos prohibidos en título o descripción del PR"
             exit 1
           } || echo " PR metadata limpio"
+
