@@ -22,7 +22,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4 # TODO: pin SHA
       - name: Configure AWS credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@v4 # TODO: pin SHA
+        uses: aws-actions/configure-aws-credentials@v5 # TODO: pin SHA
         with:
           role-to-assume: arn:aws:iam::123456789012:role/github-oidc-deploy
           aws-region: ${{ env.AWS_REGION }}
