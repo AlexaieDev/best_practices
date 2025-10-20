@@ -83,7 +83,7 @@ jobs:
 
       - name: Trivy FS scan (optional)
         if: hashFiles('**/Dockerfile') != '' || hashFiles('**/*.tf') != ''
-        uses: aquasecurity/trivy-action@0.20.0
+        uses: aquasecurity/trivy-action@0.33.1
         with:
           scan-type: fs
           ignore-unfixed: true
