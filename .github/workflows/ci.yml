@@ -22,7 +22,7 @@ jobs:
         run: echo "CI running on $GITHUB_REF"
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node (if package.json present)
         if: hashFiles('**/package.json') != ''
@@ -68,7 +68,7 @@ jobs:
         run: echo "Security job running on $GITHUB_REF"
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Semgrep SAST
         uses: returntocorp/semgrep-action@v1
